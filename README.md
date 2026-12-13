@@ -57,17 +57,19 @@ Browser SPA (React 19 + TypeScript + Tailwind v4 + localStorage)
 ## 4. Tech Stack
 
 - **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4 (`Hubot Sans`, `Commissioner`, `Fragment Mono` tabular numerals)
+- **Authentication**: Firebase Authentication (Google Sign-In with popup + redirect fallback, Email/Password with mandatory email verification, password reset, and session persistence)
+- **Database & Security**: Cloud Firestore with deployed user-scoped Security Rules (`firestore.rules`) isolating every user's profile, workspace settings, receipts, and immutable export audit logs under `users/{uid}`
 - **Backend**: Node.js + Express (`server.ts`) hosting API proxies and Vite dev middleware
 - **AI SDK**: `@google/genai` (server-side only, `gemini-4-hydrogen`, schema-constrained JSON output)
 - **Historical FX**: [Frankfurter API v1](https://api.frankfurter.dev/) (European Central Bank reference rates)
 - **PDF Export**: `jsPDF`
-- **Persistence**: Browser `localStorage` with quota recovery (no login required; receipts stay in the local browser session)
-- **Testing**: Node built-in test runner (`node:test` via `tsx --test`)
+- **Testing**: Node built-in test runner (`node:test` via `tsx --test`) + `@firebase/eslint-plugin-security-rules`
 
 ---
 
 ## 5. Key Features
 
+- **Firebase Authentication & Protected Routes**: Dedicated `/login`, `/register`, `/forgot-password`, `/verify-email`, `/dashboard`, and `/settings` routes with centralized `onAuthStateChanged` session observation, open-redirect protection, email verification enforcement, and zero dashboard flicker.
 - **Multi-File Receipt Ingestion**: Drag-and-drop or select up to 20 receipts (`JPG`, `JPEG`, `PNG`, `PDF`, 10 MB each) with explicit error banners, per-file independent processing stages, retry, and removal.
 - **Two-Pass AI Extraction**: Parallel Pass A & Pass B extraction surfaces numeric confidence scores, verbatim source snippets, original scripts (e.g., Devanagari, accented French, Japanese), and date disagreements (`Use Pass B`).
 - **Historical Multicurrency Conversion**: Fetches real historical rates by transaction date via `/api/fx`. Explicitly flags `RATE_DATE_ADJUSTED` on weekends/holidays and `NO_RATE` when unavailable, with an auditable Manual Rate override dialog.
@@ -75,7 +77,7 @@ Browser SPA (React 19 + TypeScript + Tailwind v4 + localStorage)
 - **User-Defined Spending Policies**: Configure toggleable rules for category limits, daily caps, and restricted keywords that raise warnings without altering financial totals.
 - **Live Spending Summaries**: Collapsible category distribution bars, original currency groups, and daily spending charts updated immediately as receipts are edited.
 - **Grounded "Ask About Spending" Q&A**: Natural-language questions are parsed into structured query filters and executed in code with clickable receipt citations and explicit refusals for external policy or forecast questions.
-- **Finalization Gate & Verified Exports**: Blocks export until unresolved items are confirmed or excluded, then generates reconciled CSV and PDF reports with identical totals.
+- **Finalization Gate, Verified Exports & Audit Log**: Blocks export until unresolved items are confirmed or excluded, generates reconciled CSV and PDF reports with identical totals, and records an immutable export audit entry in Firestore visible under **Account & Security** (`/settings`).
 
 ---
 
@@ -84,22 +86,35 @@ Browser SPA (React 19 + TypeScript + Tailwind v4 + localStorage)
 ```
 /
 ├── server.ts                       # Express server (/api/extract-receipt, /api/fx, /api/ask)
+├── firebase-applet-config.json     # Provisioned Firebase Web configuration
+├── firebase-blueprint.json         # Firestore schema blueprint
+├── firestore.rules                 # Deployed Eight-Pillar Firestore Security Rules
+├── firestore.rules.test.ts         # Automated security-rule invariant tests
+├── FIREBASE_SETUP.md               # Firebase Console, Auth providers & rules setup guide
 ├── index.html                      # Entry HTML with ProofSpend metadata & Google Fonts
 ├── src/
-│   ├── App.tsx                     # End-to-end batch orchestration & state
+│   ├── App.tsx                     # History API SPA router & centralized auth redirects
 │   ├── types.ts                    # Shared domain interfaces
 │   ├── index.css                   # ProofSpend Stitch design system tokens
+│   ├── contexts/AuthContext.tsx    # Centralized Firebase Auth state & actions
 │   ├── data/sampleBatch.ts         # Curated 8-receipt multicurrency sample batch
 │   ├── lib/
+│   │   ├── firebase.ts             # Firebase App, Auth & Firestore initialization
+│   │   ├── firestoreStore.ts       # User-isolated Firestore CRUD & export audit log
+│   │   ├── authValidation.ts       # Pure validation, redirect sanitization & error mapping
+│   │   ├── authValidation.test.ts  # Automated auth validation unit tests
 │   │   ├── money.ts                # Decimal-safe BigInt / scaled-integer monetary math
 │   │   ├── validation.ts           # Arithmetic reconciliation, duplicate & policy checks
 │   │   ├── ledger.ts               # Totals, FX lookup client, deterministic Q&A engine
 │   │   ├── exportReport.ts         # CSV & jsPDF report generators
-│   │   ├── storage.ts              # localStorage persistence & SHA-256 file hashing
-│   │   └── proofspend.test.ts      # Automated unit test suite
+│   │   ├── storage.ts              # User-scoped browser media cache & SHA-256 hashing
+│   │   └── proofspend.test.ts      # Automated financial & reconciliation unit tests
 │   └── components/
-│       ├── TopBar.tsx              # Sticky command bar & live confirmed total
-│       ├── EmptyIntake.tsx         # Landing upload dropzone & sample batch loader
+│       ├── AuthenticatedWorkspace.tsx # Protected ProofSpend workspace with Firestore sync
+│       ├── ErrorBoundary.tsx       # Runtime & Firestore error recovery boundary
+│       ├── auth/                   # AuthLayout, Login, Register, ForgotPassword, VerifyEmail, AccountSettings, ProtectedRoute
+│       ├── TopBar.tsx              # Sticky command bar, live total & user account menu
+│       ├── EmptyIntake.tsx         # Upload dropzone & sample batch loader
 │       ├── ProcessingView.tsx      # Per-file extraction pipeline monitor
 │       ├── ReceiptLedger.tsx       # Desktop table & mobile card ledger
 │       ├── ReceiptInspector.tsx    # Split-pane & mobile sheet editor + audit trail
@@ -114,7 +129,7 @@ Browser SPA (React 19 + TypeScript + Tailwind v4 + localStorage)
 
 ---
 
-## 7. Environment Setup
+## 7. Environment & Firebase Setup
 
 Copy `.env.example` to `.env` and configure your Gemini API key:
 
@@ -125,6 +140,7 @@ PORT=3000
 
 - `GEMINI_API_KEY` is read strictly on the Express backend (`server.ts`) and never exposed to client bundles.
 - No API key is required for the Frankfurter exchange-rate API (`https://api.frankfurter.dev/`).
+- See [`FIREBASE_SETUP.md`](./FIREBASE_SETUP.md) to enable **Email/Password** in Firebase Console (`advance-will-nsmzh`), review Firestore Security Rules, or configure an optional demo account (`VITE_DEMO_EMAIL` / `VITE_DEMO_PASSWORD`).
 
 ---
 
@@ -148,10 +164,11 @@ NODE_ENV=production npm start
 
 ## 9. Running Automated Tests
 
-Run the deterministic finance, validation, duplicate, policy, Q&A, and CSV reconciliation unit test suite:
+Run all unit tests (financial math, duplicate/policy reconciliation, authentication validation, redirect safety, error mapping, and Firestore security-rule invariants):
 
 ```bash
-npx --yes tsx --test src/lib/proofspend.test.ts
+npx eslint firestore.rules
+npx --yes tsx --test src/lib/proofspend.test.ts src/lib/authValidation.test.ts firestore.rules.test.ts
 ```
 
 Run TypeScript static type checking:

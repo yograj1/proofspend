@@ -1,0 +1,365 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated ProofSpend user profile stored strictly under users/{uid}.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "authProvider": {
+          "type": "string",
+          "enum": ["password", "google.com"]
+        },
+        "termsAcceptedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "authProvider", "createdAt", "updatedAt"]
+    },
+    "WorkspaceSettings": {
+      "title": "WorkspaceSettings",
+      "description": "User workspace preferences, active batch metadata, and spending policies.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "batchName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "targetCurrency": {
+          "type": "string",
+          "enum": ["INR", "USD", "EUR", "GBP"]
+        },
+        "policies": {
+          "type": "array",
+          "description": "Bounded list (max 20) of user-defined spending policies."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "batchName", "targetCurrency", "policies", "createdAt", "updatedAt"]
+    },
+    "ReceiptRecord": {
+      "title": "ReceiptRecord",
+      "description": "Extracted, validated, and currency-converted expense receipt isolated by owner UID.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "fileSizeBytes": {
+          "type": "number"
+        },
+        "fileSizeLabel": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/jpg", "image/png", "application/pdf"]
+        },
+        "fileHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "uploadedAtUtc": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["needs_review", "auto_accepted", "corrected", "excluded", "failed"]
+        },
+        "merchant": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "aiMerchant": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "merchantConfidence": {
+          "type": "string",
+          "enum": ["high", "medium", "low", "user_confirmed", "missing", "ai_suggested"]
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "aiDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "passBDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "dateConfidence": {
+          "type": "string",
+          "enum": ["high", "medium", "low", "user_confirmed", "missing", "ai_suggested"]
+        },
+        "total": {
+          "type": "number"
+        },
+        "aiTotal": {
+          "type": "number"
+        },
+        "totalConfidence": {
+          "type": "string",
+          "enum": ["high", "medium", "low", "user_confirmed", "missing", "ai_suggested"]
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "aiCurrency": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "currencyConfidence": {
+          "type": "string",
+          "enum": ["high", "medium", "low", "user_confirmed", "missing", "ai_suggested"]
+        },
+        "tax": {
+          "type": "number"
+        },
+        "aiTax": {
+          "type": "number"
+        },
+        "taxConfidence": {
+          "type": "string",
+          "enum": ["high", "medium", "low", "user_confirmed", "missing", "ai_suggested"]
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "categoryConfidence": {
+          "type": "string",
+          "enum": ["high", "medium", "low", "user_confirmed", "missing", "ai_suggested"]
+        },
+        "fxRate": {
+          "type": "number"
+        },
+        "fxRateDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "fxRequestedDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "fxSource": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "convertedAmount": {
+          "type": "number"
+        },
+        "excludedReason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "duplicateDismissed": {
+          "type": "boolean"
+        },
+        "userCorrectedFields": {
+          "type": "array"
+        },
+        "flags": {
+          "type": "array"
+        },
+        "lineItems": {
+          "type": "array"
+        },
+        "correctionHistory": {
+          "type": "array"
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "paymentMethod": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "receiptNumber": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "fileName",
+        "fileSizeBytes",
+        "fileSizeLabel",
+        "mimeType",
+        "uploadedAtUtc",
+        "status",
+        "merchant",
+        "category",
+        "userCorrectedFields",
+        "flags",
+        "correctionHistory",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExportReportRecord": {
+      "title": "ExportReportRecord",
+      "description": "Immutable audit record of a finalized and exported expense report.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "batchName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "format": {
+          "type": "string",
+          "enum": ["CSV", "PDF"]
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "targetCurrency": {
+          "type": "string",
+          "enum": ["INR", "USD", "EUR", "GBP"]
+        },
+        "confirmedTotal": {
+          "type": "number"
+        },
+        "includedCount": {
+          "type": "number"
+        },
+        "excludedCount": {
+          "type": "number"
+        },
+        "reportingPeriod": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "enum": ["finalized"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "batchName",
+        "format",
+        "fileName",
+        "targetCurrency",
+        "confirmedTotal",
+        "includedCount",
+        "excludedCount",
+        "reportingPeriod",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile isolated to its Firebase Auth UID."
+    },
+    "/users/{uid}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/WorkspaceSettings" },
+      "description": "User workspace preferences and spending policies."
+    },
+    "/users/{uid}/receipts/{receiptId}": {
+      "schema": { "$ref": "#/entities/ReceiptRecord" },
+      "description": "Private expense receipts owned by a single Firebase UID."
+    },
+    "/users/{uid}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ExportReportRecord" },
+      "description": "Immutable finalized report export audit records owned by a single Firebase UID."
+    }
+  }
+}

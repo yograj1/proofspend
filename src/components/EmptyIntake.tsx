@@ -148,7 +148,7 @@ export const EmptyIntake: React.FC<EmptyIntakeProps> = ({
           <span className="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">
             shield_lock
           </span>
-          <span>No login required. Receipt data stays in this browser session only.</span>
+          <span>Protected by Firebase Auth. Receipts and export logs stay isolated to your verified account.</span>
         </div>
       </section>
 

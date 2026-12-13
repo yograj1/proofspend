@@ -1,0 +1,305 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function userProfileExists(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, field) {
+      return !(field in data) || data[field] == null || (data[field] is number);
+    }
+
+    function isValidConfidence(val) {
+      return val is string && val.size() <= 20 && val in ['high', 'medium', 'low', 'user_confirmed', 'missing', 'ai_suggested'];
+    }
+
+    function isValidCurrency(val) {
+      return val is string && val.size() == 3 && val in ['INR', 'USD', 'EUR', 'GBP'];
+    }
+
+    // --- Entity Validation Blueprints ---
+
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'authProvider', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'authProvider', 'termsAcceptedAt', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == uid
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.email == request.auth.token.email
+        && isOptionalString(data, 'photoURL', 1000)
+        && data.authProvider is string && data.authProvider.size() <= 20 && data.authProvider in ['password', 'google.com']
+        && isOptionalString(data, 'termsAcceptedAt', 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceSettings(data, uid) {
+      return data.keys().hasAll(['ownerId', 'batchName', 'targetCurrency', 'policies', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'batchName', 'targetCurrency', 'policies', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == uid
+        && data.ownerId == request.auth.uid
+        && data.batchName is string && data.batchName.size() >= 1 && data.batchName.size() <= 120
+        && isValidCurrency(data.targetCurrency)
+        && data.policies is list && data.policies.size() <= 20
+        && (data.policies.size() == 0 || data.policies[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReceipt(data, uid, receiptId) {
+      return data.keys().hasAll([
+          'ownerId', 'id', 'fileName', 'fileSizeBytes', 'fileSizeLabel', 'mimeType',
+          'uploadedAtUtc', 'status', 'merchant', 'category',
+          'userCorrectedFields', 'flags', 'correctionHistory', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'id', 'fileName', 'fileSizeBytes', 'fileSizeLabel', 'mimeType', 'fileHash',
+          'uploadedAtUtc', 'status', 'merchant', 'aiMerchant', 'merchantConfidence', 'merchantScore',
+          'date', 'aiDate', 'passBDate', 'dateConfidence', 'dateScore',
+          'total', 'aiTotal', 'totalConfidence', 'totalScore',
+          'currency', 'aiCurrency', 'ambiguousCurrencySymbol', 'currencyConfidence', 'currencyScore',
+          'tax', 'aiTax', 'taxConfidence', 'taxScore',
+          'subtotal', 'discount', 'otherCharges', 'lineItems', 'lineItemsSum',
+          'language', 'paymentMethod', 'receiptNumber', 'evidence',
+          'category', 'categoryConfidence',
+          'fxRate', 'fxRateDate', 'fxRequestedDate', 'fxConvertedAtUtc', 'fxSource', 'convertedAmount',
+          'duplicateOfId', 'duplicateDismissed', 'excludedReason', 'failureReason',
+          'userCorrectedFields', 'flags', 'correctionHistory', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == uid
+        && data.ownerId == request.auth.uid
+        && isValidId(data.id)
+        && data.id == receiptId
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 255
+        && data.fileSizeBytes is number && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 10485760
+        && data.fileSizeLabel is string && data.fileSizeLabel.size() >= 1 && data.fileSizeLabel.size() <= 32
+        && data.mimeType is string && data.mimeType.size() <= 40 && data.mimeType in ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf']
+        && isOptionalString(data, 'fileHash', 128)
+        && data.uploadedAtUtc is string && data.uploadedAtUtc.size() >= 1 && data.uploadedAtUtc.size() <= 40
+        && data.status is string && data.status.size() <= 20 && data.status in ['needs_review', 'auto_accepted', 'corrected', 'excluded', 'failed']
+        && data.merchant is string && data.merchant.size() <= 200
+        && isOptionalString(data, 'aiMerchant', 200)
+        && (!('merchantConfidence' in data) || isValidConfidence(data.merchantConfidence))
+        && isOptionalNumber(data, 'merchantScore')
+        && isOptionalString(data, 'date', 20)
+        && isOptionalString(data, 'aiDate', 20)
+        && isOptionalString(data, 'passBDate', 20)
+        && (!('dateConfidence' in data) || isValidConfidence(data.dateConfidence))
+        && isOptionalNumber(data, 'dateScore')
+        && isOptionalNumber(data, 'total')
+        && isOptionalNumber(data, 'aiTotal')
+        && (!('totalConfidence' in data) || isValidConfidence(data.totalConfidence))
+        && isOptionalNumber(data, 'totalScore')
+        && isOptionalString(data, 'currency', 10)
+        && isOptionalString(data, 'aiCurrency', 10)
+        && isOptionalString(data, 'ambiguousCurrencySymbol', 10)
+        && (!('currencyConfidence' in data) || isValidConfidence(data.currencyConfidence))
+        && isOptionalNumber(data, 'currencyScore')
+        && isOptionalNumber(data, 'tax')
+        && isOptionalNumber(data, 'aiTax')
+        && (!('taxConfidence' in data) || isValidConfidence(data.taxConfidence))
+        && isOptionalNumber(data, 'taxScore')
+        && isOptionalNumber(data, 'subtotal')
+        && isOptionalNumber(data, 'discount')
+        && isOptionalNumber(data, 'otherCharges')
+        && (!('lineItems' in data) || data.lineItems == null || (data.lineItems is list && data.lineItems.size() <= 50 && (data.lineItems.size() == 0 || data.lineItems[0] is map)))
+        && isOptionalNumber(data, 'lineItemsSum')
+        && isOptionalString(data, 'language', 60)
+        && isOptionalString(data, 'paymentMethod', 80)
+        && isOptionalString(data, 'receiptNumber', 80)
+        && (!('evidence' in data) || data.evidence == null || (data.evidence is map && data.evidence.keys().size() <= 10))
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && (!('categoryConfidence' in data) || isValidConfidence(data.categoryConfidence))
+        && isOptionalNumber(data, 'fxRate')
+        && isOptionalString(data, 'fxRateDate', 20)
+        && isOptionalString(data, 'fxRequestedDate', 20)
+        && isOptionalString(data, 'fxConvertedAtUtc', 40)
+        && isOptionalString(data, 'fxSource', 40)
+        && isOptionalNumber(data, 'convertedAmount')
+        && isOptionalString(data, 'duplicateOfId', 128)
+        && (!('duplicateDismissed' in data) || data.duplicateDismissed == null || data.duplicateDismissed is bool)
+        && isOptionalString(data, 'excludedReason', 200)
+        && isOptionalString(data, 'failureReason', 500)
+        && data.userCorrectedFields is list && data.userCorrectedFields.size() <= 20
+        && (data.userCorrectedFields.size() == 0 || data.userCorrectedFields[0] is string)
+        && data.flags is list && data.flags.size() <= 20
+        && (data.flags.size() == 0 || data.flags[0] is map)
+        && data.correctionHistory is list && data.correctionHistory.size() <= 30
+        && (data.correctionHistory.size() == 0 || data.correctionHistory[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExportReport(data, uid, reportId) {
+      return data.keys().hasAll([
+          'ownerId', 'id', 'batchName', 'format', 'fileName', 'targetCurrency',
+          'confirmedTotal', 'includedCount', 'excludedCount', 'reportingPeriod', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'id', 'batchName', 'format', 'fileName', 'targetCurrency',
+          'confirmedTotal', 'includedCount', 'excludedCount', 'reportingPeriod', 'status', 'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == uid
+        && data.ownerId == request.auth.uid
+        && isValidId(data.id)
+        && data.id == reportId
+        && data.batchName is string && data.batchName.size() >= 1 && data.batchName.size() <= 120
+        && data.format is string && data.format.size() <= 10 && data.format in ['CSV', 'PDF']
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 255
+        && isValidCurrency(data.targetCurrency)
+        && data.confirmedTotal is number
+        && data.includedCount is number && data.includedCount >= 0 && data.includedCount <= 100
+        && data.excludedCount is number && data.excludedCount >= 0 && data.excludedCount <= 100
+        && data.reportingPeriod is string && data.reportingPeriod.size() >= 1 && data.reportingPeriod.size() <= 60
+        && data.status is string && data.status == 'finalized'
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. User Profile (PII strictly isolated to verified owner)
+    match /users/{uid} {
+      allow get: if isOwner(uid) && isValidId(uid);
+      allow list: if false;
+
+      allow create: if isOwner(uid)
+        && isValidId(uid)
+        && isValidUserProfile(incoming(), uid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(uid)
+        && isValidId(uid)
+        && isValidUserProfile(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt']);
+
+      allow delete: if false;
+
+      // 2. User Workspace Settings
+      match /settings/{settingId} {
+        allow get: if isOwner(uid) && isValidId(uid) && isValidId(settingId) && userProfileExists(uid);
+        allow list: if isOwner(uid) && isValidId(uid) && resource.data.ownerId == request.auth.uid && userProfileExists(uid);
+
+        allow create: if isOwner(uid)
+          && isValidId(uid)
+          && isValidId(settingId)
+          && isValidWorkspaceSettings(incoming(), uid)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExists(uid);
+
+        allow update: if isOwner(uid)
+          && isValidId(uid)
+          && isValidId(settingId)
+          && isValidWorkspaceSettings(incoming(), uid)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['batchName', 'targetCurrency', 'policies', 'updatedAt'])
+          && userProfileExists(uid);
+
+        allow delete: if isOwner(uid) && isValidId(uid) && isValidId(settingId) && userProfileExists(uid);
+      }
+
+      // 3. Private Receipts Subcollection
+      match /receipts/{receiptId} {
+        allow get: if isOwner(uid) && isValidId(uid) && isValidId(receiptId) && userProfileExists(uid);
+        allow list: if isOwner(uid) && isValidId(uid) && resource.data.ownerId == request.auth.uid && userProfileExists(uid);
+
+        allow create: if isOwner(uid)
+          && isValidId(uid)
+          && isValidId(receiptId)
+          && isValidReceipt(incoming(), uid, receiptId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExists(uid);
+
+        allow update: if isOwner(uid)
+          && isValidId(uid)
+          && isValidId(receiptId)
+          && isValidReceipt(incoming(), uid, receiptId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Review / Edit extracted fields & FX
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'merchant', 'merchantConfidence', 'date', 'dateConfidence',
+              'total', 'totalConfidence', 'currency', 'currencyConfidence',
+              'tax', 'taxConfidence', 'subtotal', 'discount', 'otherCharges',
+              'lineItems', 'lineItemsSum', 'category', 'categoryConfidence',
+              'fxRate', 'fxRateDate', 'fxRequestedDate', 'fxConvertedAtUtc', 'fxSource', 'convertedAmount',
+              'duplicateOfId', 'duplicateDismissed', 'excludedReason', 'failureReason',
+              'userCorrectedFields', 'flags', 'correctionHistory', 'updatedAt'
+            ])
+          )
+          && userProfileExists(uid);
+
+        allow delete: if isOwner(uid) && isValidId(uid) && isValidId(receiptId) && userProfileExists(uid);
+      }
+
+      // 4. Immutable Finalized Export Reports Subcollection
+      match /reports/{reportId} {
+        allow get: if isOwner(uid) && isValidId(uid) && isValidId(reportId) && userProfileExists(uid);
+        allow list: if isOwner(uid) && isValidId(uid) && resource.data.ownerId == request.auth.uid && userProfileExists(uid);
+
+        allow create: if isOwner(uid)
+          && isValidId(uid)
+          && isValidId(reportId)
+          && isValidExportReport(incoming(), uid, reportId)
+          && incoming().createdAt == request.time
+          && userProfileExists(uid);
+
+        // Terminal State Locking: finalized reports cannot be altered
+        allow update: if false;
+
+        allow delete: if isOwner(uid) && isValidId(uid) && isValidId(reportId) && userProfileExists(uid);
+      }
+    }
+  }
+}
