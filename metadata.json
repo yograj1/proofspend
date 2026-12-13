@@ -1,0 +1,6 @@
+{
+  "name": "ProofSpend",
+  "description": "Turn scattered receipts into verified, reconciled, multicurrency expense reports with AI extraction, historical exchange rates, and deterministic auditing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

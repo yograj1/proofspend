@@ -1,0 +1,365 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProofSpend — Receipt Review &amp; Provenance</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="659f6e6b28713ac8===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'verified': '#166534',
+        'on-verified': '#FFFFFF',
+        'verified-container': '#ECFDF3',
+        'on-verified-container': '#166534',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'info': '#1E40AF',
+        'on-info': '#FFFFFF',
+        'info-container': '#EFF6FF',
+        'on-info-container': '#1E40AF',
+        'light-primary': '#004131',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0E5A46',
+        'light-on-primary-container': '#8BCFB6',
+        'light-secondary': '#4B6459',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CDE9DC',
+        'light-on-secondary-container': '#516A5F',
+        'light-tertiary': '#5E2820',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7A3E35',
+        'light-on-tertiary-container': '#FFADA0',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAF6',
+        'light-on-background': '#191C1B',
+        'light-surface': '#F8FAF6',
+        'light-surface-dim': '#D8DBD7',
+        'light-surface-bright': '#F8FAF6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F1',
+        'light-surface-container': '#ECEFEB',
+        'light-surface-container-high': '#E6E9E5',
+        'light-surface-container-highest': '#E1E3E0',
+        'light-on-surface': '#191C1B',
+        'light-surface-variant': '#DBE5DF',
+        'light-on-surface-variant': '#3F4944',
+        'light-outline': '#6F7974',
+        'light-outline-variant': '#BFC9C3',
+        'light-inverse-surface': '#2E312F',
+        'light-inverse-on-surface': '#EFF1EE',
+        'light-inverse-primary': '#90D4BA',
+        'dark-primary': '#90D4BA',
+        'dark-on-primary': '#00382A',
+        'dark-primary-container': '#0E5A46',
+        'dark-on-primary-container': '#8BCFB6',
+        'dark-secondary': '#B1CDC0',
+        'dark-on-secondary': '#1D352C',
+        'dark-secondary-container': '#334C42',
+        'dark-on-secondary-container': '#A0BBAF',
+        'dark-tertiary': '#FFB4A8',
+        'dark-on-tertiary': '#542019',
+        'dark-tertiary-container': '#7A3E35',
+        'dark-on-tertiary-container': '#FFADA0',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111412',
+        'dark-on-background': '#E1E3E0',
+        'dark-surface': '#111412',
+        'dark-surface-dim': '#111412',
+        'dark-surface-bright': '#363A38',
+        'dark-surface-container-lowest': '#0B0F0D',
+        'dark-surface-container-low': '#191C1B',
+        'dark-surface-container': '#1D201F',
+        'dark-surface-container-high': '#272B29',
+        'dark-surface-container-highest': '#323633',
+        'dark-on-surface': '#E1E3E0',
+        'dark-surface-variant': '#3F4944',
+        'dark-on-surface-variant': '#BFC9C3',
+        'dark-outline': '#89938E',
+        'dark-outline-variant': '#3F4944',
+        'dark-inverse-surface': '#E1E3E0',
+        'dark-inverse-on-surface': '#2E312F',
+        'dark-inverse-primary': '#246A55',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Hubot Sans"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Fragment Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wght@500;600;700&amp;family=Commissioner:wght@400;500;600&amp;family=Fragment+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Command Bar (Shell Parity) -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1440px] mx-auto px-gutter-lg lg:px-page-margin py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-light-on-primary">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">receipt_long</span>
+            </span>
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tracking-tight">ProofSpend</span>
+          </div>
+          <span class="h-4 w-px bg-light-outline-variant" aria-hidden="true"></span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+            Session batch · <span class="font-mono text-light-on-surface">8 / 20</span> receipts
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <div class="flex items-center gap-gutter-md px-gutter-md py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Confirmed total</span>
+              <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-on-surface">32,238.08 INR</span>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap bg-warning-container text-on-warning-container">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">pending_actions</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">2 pending review</span>
+            </span>
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Finalize report (2)</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Split Review Workspace -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-gutter-lg lg:px-page-margin py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left: Receipt List with Corrected & Excluded States -->
+      <section class="lg:col-span-7 flex flex-col gap-gutter-lg" aria-label="Receipt ledger">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Receipt Review</h1>
+          <span data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">1 corrected · 2 pending · 1 excluded</span>
+        </div>
+
+        <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest overflow-x-auto">
+          <table class="w-full border-collapse text-left">
+            <thead>
+              <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <th class="px-gutter-md py-gutter-md font-label text-label-md text-light-on-surface-variant">Merchant</th>
+                <th class="px-gutter-md py-gutter-md font-label text-label-md text-light-on-surface-variant">Date</th>
+                <th class="px-gutter-md py-gutter-md font-label text-label-md text-light-on-surface-variant text-right">Converted (INR)</th>
+                <th class="px-gutter-md py-gutter-md font-label text-label-md text-light-on-surface-variant">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant">
+              <!-- Corrected & Selected -->
+              <tr aria-selected="true" class="bg-light-surface-variant/45 cursor-pointer">
+                <td class="px-gutter-md py-gutter-md">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="body-md" class="text-body-md text-light-on-surface">Café de Flore</span>
+                    <span data-design-text-token="body-sm" class="text-body-sm text-info">user-corrected · Date updated</span>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-light-on-surface">2026-12-11</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-light-on-surface text-right">3,825.43</td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap bg-info-container text-on-info-container font-label text-label-md">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">edit_note</span>
+                    <span data-design-text-token="label-md">Corrected</span>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Needs review -->
+              <tr class="hover:bg-light-surface-container-low cursor-pointer">
+                <td class="px-gutter-md py-gutter-md">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="body-md" class="text-body-md text-light-on-surface">रेल यात्रियों का भोजनालय</span>
+                    <span data-design-text-token="body-sm" class="text-body-sm text-warning">Partial legibility</span>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-light-on-surface-variant">2026-11-19</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-light-on-surface text-right">480.00</td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap bg-warning-container text-on-warning-container font-label text-label-md">
+                    <span data-design-text-token="label-md">Needs review</span>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Auto-accepted -->
+              <tr class="hover:bg-light-surface-container-low cursor-pointer">
+                <td class="px-gutter-md py-gutter-md">
+                  <span data-design-text-token="body-md" class="text-body-md text-light-on-surface">Hotel Mercure Lyon</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-light-on-surface-variant">2026-11-14</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-light-on-surface text-right">22,663.35</td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full whitespace-nowrap bg-verified-container text-on-verified-container font-label text-label-md">
+                    <span data-design-text-token="label-md">Auto-accepted</span>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Excluded with inline Restore -->
+              <tr class="bg-light-surface-container-low/60">
+                <td class="px-gutter-md py-gutter-md">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="body-md" class="text-body-md text-light-on-surface-variant line-through">whiteboard_notes.png</span>
+                    <span data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Excluded: Not a receipt</span>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-light-on-surface-variant">—</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-light-on-surface-variant text-right">—</td>
+                <td class="px-gutter-md py-gutter-md">
+                  <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-primary hover:bg-light-surface-container-low">
+                    Restore
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Right: Inspector with User-Corrected Provenance & Reset to AI -->
+      <aside class="lg:col-span-5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest flex flex-col" aria-label="Corrected receipt inspector">
+        <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col">
+            <div class="flex items-center gap-gutter-sm">
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Café de Flore</h2>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full whitespace-nowrap bg-info-container text-on-info-container font-label text-label-md">
+                <span data-design-text-token="label-md">Corrected</span>
+              </span>
+            </div>
+            <span data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">receipt_01.jpg · Included in Confirmed total</span>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="p-gutter-lg border-b border-light-outline-variant bg-light-surface-container-low">
+          <div class="w-full h-44 rounded border border-light-outline-variant overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD1yUKzcAiZvyG-stCUwLdWpMQS8Zpr6wieNnT0BI0g6VbJ3uyyuMzvgSVKXM9Ybl0yJ1JDnGGPBgf7H2mP6IWHpWkDSNEUijFrbWSGL5VIMKgh54PTOwznTiBunI_-FuGDb_f0F6uggiYl8Mz2-_OygsyExBlzRmSRioZz9rrNDqOD6jShSaHaJnkNhc-GEaM2qjVAW7GWHW7bm3qihLy_ZSBcdJxdqopuP_mR4ggXY9vncgNdAyTVI0Nb68iqUg" alt="Receipt from Café de Flore Paris" class="w-full h-full object-cover" data-stitch-original-src="37a6b5e96a3dcfb9===../../images/receipt_cafe_de_flore.jpg">
+          </div>
+        </div>
+
+        <!-- Fields with User-Confirmed & Reset to AI -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <label for="rev-date" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Date (ISO 8601)</label>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full whitespace-nowrap bg-info-container text-on-info-container font-label text-label-md">
+                <span data-design-text-token="label-md">User-confirmed</span>
+              </span>
+            </div>
+            <input id="rev-date" type="text" value="2026-12-11" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-info font-mono text-mono-md text-light-on-surface">
+            <div class="flex items-center justify-between text-body-sm">
+              <span class="text-info">user-corrected · AI read: 2026-11-12</span>
+              <button type="button" class="text-light-primary hover:underline font-label text-label-md">Reset to AI</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <label for="rev-total" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Total</label>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-verified-container text-on-verified-container font-label text-label-md">High</span>
+              </div>
+              <input id="rev-total" type="text" value="42.50" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <label for="rev-curr" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Currency</label>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-verified-container text-on-verified-container font-label text-label-md">High</span>
+              </div>
+              <input id="rev-curr" type="text" value="EUR" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md">
+            </div>
+          </div>
+
+          <div class="rounded bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between">
+            <span data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Recomputed in &lt;1s · Rate 90.01 · Frankfurter</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">3,825.43 INR</span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-gutter-md">
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-on-error-container font-label text-label-lg">
+            <span data-design-text-token="label-lg">Exclude receipt</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg">
+            <span data-design-text-token="label-lg">Save &amp; next</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+
+</body></html>
